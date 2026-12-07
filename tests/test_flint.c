@@ -760,12 +760,37 @@ static void test_ai_head_parsers(void) {
     claude_head_t titled;
     assert(flint_claude_parse_head(claude_title, &titled));
     assert(titled.is_sidechain == true);
-    assert(strcmp(titled.summary, "Named Claude Session") == 0);
+    assert(strcmp(titled.title, "Named Claude Session") == 0);
+    assert(titled.summary[0] == '\0');
     PASS();
 
     TEST("claude head parse: malformed input is rejected");
     claude_head_t bad_claude;
     assert(flint_claude_parse_head("not json at all", &bad_claude) == false);
+    PASS();
+
+    TEST("claude tail parse: custom-title and ai-title");
+    claude_head_t tail_title;
+    memset(&tail_title, 0, sizeof(tail_title));
+    strncpy(tail_title.summary, "First prompt fallback",
+            sizeof(tail_title.summary) - 1);
+    const char *tail_jsonl =
+        "{\"type\":\"ai-title\",\"aiTitle\":\"Generated title\"}\n"
+        "{\"type\":\"custom-title\",\"customTitle\":\"Named session\"}\n";
+    assert(flint_claude_parse_tail(tail_jsonl, &tail_title));
+    assert(strcmp(tail_title.title, "Named session") == 0);
+    assert(strcmp(tail_title.summary, "First prompt fallback") == 0);
+
+    const char *ai_only =
+        "{\"type\":\"custom-title\",\"customTitle\":\"\"}\n"
+        "{\"type\":\"ai-title\",\"aiTitle\":\"Generated only\"}\n";
+    assert(flint_claude_parse_tail(ai_only, &tail_title));
+    assert(strcmp(tail_title.title, "Generated only") == 0);
+    assert(strcmp(tail_title.summary, "First prompt fallback") == 0);
+
+    const char *no_title = "{\"type\":\"user\",\"message\":{\"role\":\"user\"}}\n";
+    assert(flint_claude_parse_tail(no_title, &tail_title) == false);
+    assert(strcmp(tail_title.summary, "First prompt fallback") == 0);
     PASS();
 
     TEST("codex head parse: session_meta + user_message");
@@ -963,7 +988,8 @@ static void test_claude_codex_discovery(void) {
     snprintf(claude_fixture, sizeof(claude_fixture),
              "{\"isSidechain\":false,\"cwd\":\"%s\","
              "\"sessionId\":\"11111111-1111-4111-8111-111111111111\",\"type\":\"user\","
-             "\"message\":{\"role\":\"user\",\"content\":\"Fix the JSON parser\"}}\n",
+             "\"message\":{\"role\":\"user\",\"content\":\"Fix the JSON parser\"}}\n"
+             "{\"type\":\"custom-title\",\"customTitle\":\"Named Claude Session\"}\n",
              claude_workspace_json);
     write_test_file(claude_file, claude_fixture);
 
@@ -980,7 +1006,7 @@ static void test_claude_codex_discovery(void) {
     assert(list.count == 1);
     assert(strcmp(list.items[0].id, "11111111-1111-4111-8111-111111111111") == 0);
     assert(strcmp(list.items[0].workspace, claude_workspace) == 0);
-    assert(strcmp(list.items[0].summary, "Fix the JSON parser") == 0);
+    assert(strcmp(list.items[0].summary, "Named Claude Session — Fix the JSON parser") == 0);
     assert(strstr(list.items[0].resume_cmd, "claude --resume 11111111-1111-4111-8111-111111111111") != NULL);
     session_list_free(&list);
     config_destroy(&cfg);

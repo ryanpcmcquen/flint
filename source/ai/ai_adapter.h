@@ -39,6 +39,7 @@ size_t ai_get_adapters(const ai_adapter_t ***adapters);
 typedef struct {
     char session_id[MAX_NAME_LEN];
     char workspace[MAX_PATH_LEN];
+    char title[MAX_SUMMARY_LEN];
     char summary[MAX_SUMMARY_LEN];
     bool is_sidechain;
 } claude_head_t;
@@ -56,6 +57,7 @@ typedef struct {
 /* Parse the first chunk of a transcript/rollout. Both are tolerant of
  * truncated trailing lines and return false when no useful metadata is found. */
 bool flint_claude_parse_head(const char *jsonl, claude_head_t *out);
+bool flint_claude_parse_tail(const char *jsonl, claude_head_t *out);
 bool flint_codex_parse_head(const char *jsonl, codex_head_t *out);
 
 #ifdef TEST_MODE

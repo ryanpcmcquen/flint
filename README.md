@@ -29,6 +29,8 @@ Flint is adapter-based: each tool is discovered, resumed, and used for MCP focus
 
 Compressed Codex rollouts (`.jsonl.zst`) are read via `zstd` when it is available on `PATH`.
 
+Claude Code session titles are read from `custom-title` / `ai-title` records, including titles appended near the end of long transcripts, and shown ahead of the prompt preview as `Title — preview`.
+
 ### Messaging Clients & MCP Tools
 
 AI chat inside messaging clients (Slack, Microsoft Teams, Discord, WhatsApp, and more) is supported through **connected MCP servers**. MCP focus is optional and works with any supported adapter that exposes a scriptable MCP surface:

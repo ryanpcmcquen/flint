@@ -7,6 +7,7 @@
 #include <string.h>
 
 #define CLAUDE_HEAD_BYTES (128 * 1024)
+#define CLAUDE_TAIL_BYTES (256 * 1024)
 #define CLAUDE_MAX_DEPTH 4
 #define CLAUDE_MAX_FILES 2000
 
@@ -103,14 +104,62 @@ bool flint_claude_parse_head(const char *jsonl, claude_head_t *out) {
     jsonl_for_each_line(jsonl, claude_head_line, &ctx);
 
     if (ctx.title[0] != '\0') {
-        strncpy(out->summary, ctx.title, sizeof(out->summary) - 1);
-    } else if (out->summary[0] == '\0' && ctx.fallback_summary[0] != '\0') {
+        strncpy(out->title, ctx.title, sizeof(out->title) - 1);
+        str_collapse_whitespace(out->title);
+        str_trim(out->title);
+    }
+    if (out->summary[0] == '\0' && ctx.fallback_summary[0] != '\0') {
         strncpy(out->summary, ctx.fallback_summary, sizeof(out->summary) - 1);
     }
     str_collapse_whitespace(out->summary);
     str_trim(out->summary);
 
     return out->session_id[0] != '\0' || out->workspace[0] != '\0';
+}
+
+typedef struct {
+    char custom[MAX_SUMMARY_LEN];
+    char ai[MAX_SUMMARY_LEN];
+    char agent[MAX_SUMMARY_LEN];
+} claude_title_ctx_t;
+
+static int claude_title_line(const char *line, size_t len, size_t line_number, void *userdata) {
+    (void)len;
+    (void)line_number;
+    claude_title_ctx_t *ctx = (claude_title_ctx_t *)userdata;
+
+    char type[64] = {0};
+    if (!json_get_string(line, "type", type, sizeof(type))) return 0;
+
+    if (strcmp(type, "custom-title") == 0) {
+        json_get_string(line, "customTitle", ctx->custom, sizeof(ctx->custom));
+    } else if (strcmp(type, "ai-title") == 0) {
+        json_get_string(line, "aiTitle", ctx->ai, sizeof(ctx->ai));
+    } else if (strcmp(type, "agent-name") == 0) {
+        json_get_string(line, "agentName", ctx->agent, sizeof(ctx->agent));
+    }
+
+    return 0;
+}
+
+bool flint_claude_parse_tail(const char *jsonl, claude_head_t *out) {
+    if (!jsonl || !out) return false;
+
+    claude_title_ctx_t ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    jsonl_for_each_line(jsonl, claude_title_line, &ctx);
+
+    const char *title = NULL;
+    if (ctx.custom[0] != '\0') title = ctx.custom;
+    else if (ctx.ai[0] != '\0') title = ctx.ai;
+    else if (ctx.agent[0] != '\0') title = ctx.agent;
+    if (!title) return false;
+
+    strncpy(out->title, title, sizeof(out->title) - 1);
+    out->title[sizeof(out->title) - 1] = '\0';
+    str_collapse_whitespace(out->title);
+    str_trim(out->title);
+    return out->title[0] != '\0';
 }
 
 static void claude_filename_id(const char *name, char *out, size_t out_size) {
@@ -149,6 +198,13 @@ static bool claude_add_transcript(const char *path, const char *name, claude_sca
 
     if (!parsed) return true;
 
+    size_t tail_size = 0;
+    char *tail = fs_read_tail(path, CLAUDE_TAIL_BYTES, &tail_size);
+    if (tail) {
+        flint_claude_parse_tail(tail, &head);
+        free(tail);
+    }
+
     if (head.session_id[0] == '\0') {
         claude_filename_id(name, head.session_id, sizeof(head.session_id));
     }
@@ -172,7 +228,14 @@ static bool claude_add_transcript(const char *path, const char *name, claude_sca
     session.last_active = (mtime > 0) ? mtime : time(NULL);
     fs_format_time(session.last_active, session.last_active_str, sizeof(session.last_active_str));
 
-    if (head.summary[0] != '\0') {
+    if (head.title[0] != '\0') {
+        if (head.summary[0] != '\0' && strcmp(head.title, head.summary) != 0) {
+            snprintf(session.summary, sizeof(session.summary), "%s — %s",
+                     head.title, head.summary);
+        } else {
+            strncpy(session.summary, head.title, sizeof(session.summary) - 1);
+        }
+    } else if (head.summary[0] != '\0') {
         strncpy(session.summary, head.summary, sizeof(session.summary) - 1);
     } else {
         snprintf(session.summary, sizeof(session.summary), "Claude Code session");
