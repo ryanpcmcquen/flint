@@ -184,6 +184,20 @@ static void test_exec_timeout(void) {
     long elapsed_ms = (finished.tv_sec - started.tv_sec) * 1000L +
                       (finished.tv_nsec - started.tv_nsec) / 1000000L;
     assert(elapsed_ms < 4000);
+
+    bool timed_out = false;
+    char *partial = exec_capture_timeout_partial("printf hi; sleep 5", 1, &timed_out);
+    assert(timed_out == true);
+    assert(partial != NULL);
+    assert(strcmp(partial, "hi") == 0);
+    free(partial);
+
+    timed_out = true;
+    char *quick2 = exec_capture_timeout_partial("printf ok", 5, &timed_out);
+    assert(timed_out == false);
+    assert(quick2 != NULL);
+    assert(strcmp(quick2, "ok") == 0);
+    free(quick2);
 #endif
     PASS();
 }
@@ -1196,10 +1210,12 @@ static void test_opencode_discovery_parsing(void) {
              "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/flint-ws\"}},"
              "{\"id\":\"ses_scribe\",\"title\":\"Building Scribe\","
              "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/scribe-ws\"}},"
+             "{\"id\":\"ses_focus\",\"title\":\"Flint focus query\","
+             "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/flint-ws\"}},"
              "{\"id\":\"ses_old\",\"title\":\"Old session\","
              "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/old-ws\"}}"
              "]}",
-             now_ms, now_ms, old_ms);
+             now_ms, now_ms, now_ms, old_ms);
 
     flint_config_t cfg;
     config_init_defaults(&cfg);
@@ -1225,6 +1241,7 @@ static void test_opencode_discovery_parsing(void) {
             assert(strstr(list.items[i].resume_cmd, "opencode --session ses_scribe") != NULL);
         }
         assert(strcmp(list.items[i].id, "ses_old") != 0);
+        assert(strcmp(list.items[i].id, "ses_focus") != 0);
     }
     assert(found_flint);
     assert(found_scribe);

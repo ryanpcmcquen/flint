@@ -18,6 +18,8 @@
 #define MAX_NAME_LEN 64
 #define MAX_SUMMARY_LEN 2048
 #define MAX_ITEMS 64
+/* Title used for the throwaway session created by the MCP focus query. */
+#define FLINT_INTERNAL_SESSION_TITLE "Flint focus query"
 
 /* ANSI styling */
 #define ANSI_RESET   "\033[0m"

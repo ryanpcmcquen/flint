@@ -68,7 +68,9 @@ static long long exec_monotonic_ms(void) {
 }
 #endif
 
-char *exec_capture_timeout(const char *cmd, int timeout_seconds) {
+char *exec_capture_timeout_partial(const char *cmd, int timeout_seconds,
+                                   bool *timed_out_flag) {
+    if (timed_out_flag) *timed_out_flag = false;
 #ifdef _WIN32
     (void)timeout_seconds;
     return exec_capture(cmd);
@@ -173,14 +175,21 @@ char *exec_capture_timeout(const char *cmd, int timeout_seconds) {
     if (timed_out) kill(-pid, SIGKILL);
     waitpid(pid, NULL, 0);
 
-    if (timed_out) {
-        free(buffer);
-        return NULL;
-    }
+    if (timed_out && timed_out_flag) *timed_out_flag = true;
 
     buffer[length] = '\0';
     return buffer;
 #endif
+}
+
+char *exec_capture_timeout(const char *cmd, int timeout_seconds) {
+    bool timed_out = false;
+    char *out = exec_capture_timeout_partial(cmd, timeout_seconds, &timed_out);
+    if (timed_out) {
+        free(out);
+        return NULL;
+    }
+    return out;
 }
 
 bool exec_command_exists(const char *name) {

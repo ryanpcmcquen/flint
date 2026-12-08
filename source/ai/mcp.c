@@ -715,15 +715,18 @@ static void mcp_parse_result(const char *host_id, const char *output,
         }
     }
 
+    /* Report the session id even when no final text arrived: a stalled
+     * host still created a session that needs to be removed. */
+    if (session_id_out) {
+        strncpy(session_id_out, ctx.session_id, MAX_NAME_LEN - 1);
+        session_id_out[MAX_NAME_LEN - 1] = '\0';
+    }
+
     str_trim(ctx.text);
     if (ctx.text[0] == '\0') return;
 
     strncpy(out, ctx.text, out_size - 1);
     out[out_size - 1] = '\0';
-    if (session_id_out) {
-        strncpy(session_id_out, ctx.session_id, MAX_NAME_LEN - 1);
-        session_id_out[MAX_NAME_LEN - 1] = '\0';
-    }
 }
 
 static void mcp_remove_opencode_session(const char *session_id) {
@@ -784,7 +787,7 @@ static bool mcp_build_prompt_command(const char *host_id, const char *workspace,
     } else if (mcp_id_equals(host_id, "opencode")) {
         snprintf(out, out_size,
                  "cd %s && opencode run --agent plan --auto --format json "
-                 "--title 'Flint focus query' %s",
+                 "--title '" FLINT_INTERNAL_SESSION_TITLE "' %s",
                  quoted_workspace, quoted_prompt);
     } else if (mcp_id_equals(host_id, "openclaw")) {
         snprintf(out, out_size,
@@ -814,19 +817,23 @@ static bool mcp_run_prompt_for_host(const char *host_id, const char *workspace,
         return false;
     }
 
-    char *output = exec_capture_timeout(cmd, MCP_PROMPT_TIMEOUT_SECONDS);
+    bool timed_out = false;
+    char *output = exec_capture_timeout_partial(cmd, MCP_PROMPT_TIMEOUT_SECONDS,
+                                                &timed_out);
     free(cmd);
-    if (!output) return false;
 
     char session_id[MAX_NAME_LEN] = {0};
-    mcp_parse_result(host_id, output, out, out_size, session_id);
-    free(output);
+    if (output) {
+        mcp_parse_result(host_id, output, out, out_size, session_id);
+        free(output);
+    }
 
+    /* Remove the throwaway OpenCode session even when the prompt timed out. */
     if (mcp_id_equals(host_id, "opencode")) {
         mcp_remove_opencode_session(session_id);
     }
 
-    if (out[0] == '\0') return false;
+    if (timed_out || out[0] == '\0') return false;
     if (session_id_out) {
         strncpy(session_id_out, session_id, MAX_NAME_LEN - 1);
         session_id_out[MAX_NAME_LEN - 1] = '\0';

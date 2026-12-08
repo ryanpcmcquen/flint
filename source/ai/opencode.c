@@ -47,6 +47,14 @@ static void opencode_parse_sessions(const char *json, const flint_config_t *cfg,
             json_get_string(session_json, "directory", directory, sizeof(directory));
             json_get_string(session_json, "parentID", parent_id, sizeof(parent_id));
 
+            /* Internal MCP focus runs are throwaway and must never show up
+             * as resumable sessions. Older Flint versions could leave some
+             * behind when the query timed out before cleanup. */
+            if (strcmp(title, FLINT_INTERNAL_SESSION_TITLE) == 0) {
+                free(session_json);
+                continue;
+            }
+
             if (json_get_long_long(session_json, "updated", &updated_ms)) {
                 time_t updated = (time_t)(updated_ms / 1000);
                 if (updated >= cutoff) {
