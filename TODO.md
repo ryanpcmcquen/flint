@@ -1,10 +1,11 @@
 # Flint TODO
 
-Status reviewed against the code on 2026-12-04. `make` builds cleanly and `make test` passes (77/77).
+Status reviewed against the code on 2026-12-08. `make` builds cleanly and `make test` passes (77/77).
 
 ## Original items
 
-- [ ] **Verify Claude/Codex resume with real installs.** Both CLIs are installed now (`claude` 2.1.311, `codex` 0.167.x), but neither is authenticated yet. After `claude auth login` and `codex login`, create a session with each, confirm `flint -r -n` discovers it, then run the real resume command.
+- [x] **Verify Claude resume with a real install (2026-12-08).** Ran Flint against an authenticated Claude Code install on a second machine; discovery and the real `claude --resume` command both worked.
+- [ ] **Verify Codex resume with a real install.** Codex (`0.167.x`) is installed but not authenticated. After `codex login`, create a session, confirm `flint -r -n` discovers it, then run the real resume command.
 - [x] **Claude/Codex command parity (2026-11-11).** Claude and Codex no longer receive hardcoded default models, so resume keeps the model saved in the session. Claude now uses its documented `--effort` flag; Codex uses `-c model_reasoning_effort=...`. MCP server discovery now runs Claude/Codex in the target workspace so project-scoped `.mcp.json` / `.codex/config.toml` servers are visible, and the Codex config gate checks project config too.
 - [x] **Resume UX (2026-11-17).** Added `--limit <N>` to resume only the N most recent non-running sessions, and resume candidates are now sorted by recency before launching.
 - [x] **Interactive resume picker (2026-11-18).** TTY runs now list resumable sessions and accept numbers/ranges (`1,3-4`), `a` for all, or `n` for none. `-r` still resumes all without prompting.
