@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <assert.h>
+#include <time.h>
 #ifdef _WIN32
   #include <process.h>
   #include <direct.h>
@@ -165,6 +166,27 @@ static void test_jsonl_scanning(void) {
 }
 
 static void write_test_file(const char *path, const char *content);
+
+static void test_exec_timeout(void) {
+    TEST("exec_capture_timeout");
+#ifndef _WIN32
+    char *quick = exec_capture_timeout("printf hello", 5);
+    assert(quick != NULL);
+    assert(strcmp(quick, "hello") == 0);
+    free(quick);
+
+    struct timespec started;
+    struct timespec finished;
+    clock_gettime(CLOCK_MONOTONIC, &started);
+    char *slow = exec_capture_timeout("sleep 5", 1);
+    clock_gettime(CLOCK_MONOTONIC, &finished);
+    assert(slow == NULL);
+    long elapsed_ms = (finished.tv_sec - started.tv_sec) * 1000L +
+                      (finished.tv_nsec - started.tv_nsec) / 1000000L;
+    assert(elapsed_ms < 4000);
+#endif
+    PASS();
+}
 
 static void test_path_utils(void) {
     TEST("fs_path_join");
@@ -1693,6 +1715,7 @@ int main(void) {
     test_json_primitives();
     test_json_unescape();
     test_jsonl_scanning();
+    test_exec_timeout();
     test_antigravity_transcript_parsing();
     test_ai_head_parsers();
     test_claude_codex_discovery();

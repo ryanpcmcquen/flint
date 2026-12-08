@@ -8,6 +8,10 @@
 /* Run a shell command and capture its stdout. Free the result with free(). */
 char *exec_capture(const char *cmd);
 
+/* Like exec_capture(), but give up after timeout_seconds. Returns NULL on
+ * timeout or if the command cannot be started. */
+char *exec_capture_timeout(const char *cmd, int timeout_seconds);
+
 /* Check whether a command is available on PATH. */
 bool exec_command_exists(const char *name);
 

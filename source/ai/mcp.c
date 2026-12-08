@@ -34,6 +34,8 @@ static const mcp_host_info_t MCP_HOSTS[] = {
 
 #define MCP_HOST_COUNT (sizeof(MCP_HOSTS) / sizeof(MCP_HOSTS[0]))
 #define MCP_MAX_WORKSPACES 8
+#define MCP_LIST_TIMEOUT_SECONDS 5
+#define MCP_PROMPT_TIMEOUT_SECONDS 15
 
 typedef struct {
     char text[8192];
@@ -812,7 +814,7 @@ static bool mcp_run_prompt_for_host(const char *host_id, const char *workspace,
         return false;
     }
 
-    char *output = exec_capture(cmd);
+    char *output = exec_capture_timeout(cmd, MCP_PROMPT_TIMEOUT_SECONDS);
     free(cmd);
     if (!output) return false;
 
@@ -865,7 +867,7 @@ static bool mcp_list_servers_for_host(const char *host_id, const char *workspace
         return false;
     }
 
-    char *output = exec_capture(cmd);
+    char *output = exec_capture_timeout(cmd, MCP_LIST_TIMEOUT_SECONDS);
     if (!output) return false;
     mcp_parse_servers(host_id, output, out, out_size);
     free(output);

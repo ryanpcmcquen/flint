@@ -15,7 +15,9 @@ terminal.
 .PP
 Supported adapters include Antigravity CLI, Claude Code, ChatGPT Codex, Cline,
 OpenCode, and OpenClaw. MCP focus is optional and uses the most recent session's
-host unless configured otherwise.
+host unless configured otherwise. On macOS and Linux, MCP calls are
+time-limited, so a stalled host is skipped instead of delaying the brief and
+resume list indefinitely. Windows runs MCP host commands without a timeout.
 .SH OPTIONS
 .TP
 .BR \-s ", " \-\-summary
@@ -23,7 +25,9 @@ Print the summary only; do not launch sessions.
 .TP
 .B \-\-json
 Print a machine-readable JSON document. This is read-only and skips the banner,
-journal writing, and session launching.
+journal writing, session launching, and MCP focus queries. Use
+.B \-\-mcp
+with it to include connected-tool priorities.
 .TP
 .BR \-r ", " \-\-resume
 Resume all matching sessions without prompting.

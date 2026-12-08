@@ -210,7 +210,7 @@ static void print_usage(const char *prog_name) {
     printf(ANSI_BOLD "Usage:" ANSI_RESET " %s [options]\n\n", prog_name);
     printf(ANSI_BOLD "Options:\n" ANSI_RESET);
     printf("  -s, --summary           Display daily summary only (do not launch sessions)\n");
-    printf("      --json              Output machine-readable JSON (no launch or journal)\n");
+    printf("      --json              Output machine-readable JSON (no launch, journal, or MCP query)\n");
     printf("  -r, --resume            Automatically resume all active sessions without prompting\n");
     printf("      --limit <N>         Resume only the N most recent sessions\n");
     printf("  -t, --terminal <name>   Target terminal client (iterm2, ghostty, kitty, apple-terminal,\n");
@@ -736,7 +736,9 @@ int main(int argc, char **argv) {
             brief_print_focus(&brief);
         }
 
-        if (cfg.mcp_focus) {
+        /* JSON output stays fast and side-effect free unless MCP was asked for
+         * explicitly. The model-backed focus query can take many seconds. */
+        if (cfg.mcp_focus && (!opts.json_output || opts.mcp_focus_override > 0)) {
             mcp_target_t target;
             if (mcp_detect_connected(&cfg, &all_sessions, &target)) {
                 if (!opts.json_output) {

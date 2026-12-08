@@ -46,6 +46,8 @@ AI chat inside messaging clients (Slack, Microsoft Teams, Discord, WhatsApp, and
 
 By default, Flint uses the host from your most recent session. If that host has no configured MCP servers, it falls back through the other installed adapters. Pin one explicitly with `mcp_host = <name>`; if no host has a connected server, MCP focus is skipped cleanly. Flint checks local MCP configuration first, so unconfigured hosts are skipped without launching their CLIs, and global server lists are queried at most once per run. The core brief, focus ranking, session discovery, and resume features work without any MCP host installed.
 
+On macOS and Linux, MCP host commands are time-limited: server discovery gets 5 seconds per call and the focus prompt gets 15 seconds. If a host stalls, Flint drops the MCP focus and continues with the local brief and resume list instead of waiting indefinitely. Windows runs MCP host commands without a timeout.
+
 Set `mcp_focus = false` in `~/.config/flint/config` to disable this feature.
 
 ---
@@ -135,7 +137,7 @@ Usage: flint [options]
 
 Options:
   -s, --summary           Display daily summary only (do not launch sessions)
-      --json              Output machine-readable JSON (no launch or journal)
+      --json              Output machine-readable JSON (no launch, journal, or MCP query)
   -r, --resume            Automatically resume all active sessions without prompting
       --limit <N>         Resume only the N most recent sessions
   -t, --terminal <name>   Target terminal client (e.g. iterm2, ghostty, apple-terminal,
@@ -229,7 +231,7 @@ This emits a single JSON document containing:
 - Sessions, resume commands, and running state
 - Ranked focus items
 
-`--json` skips the banner, journal writing, and session launching, so it is read-only.
+`--json` skips the banner, journal writing, session launching, and MCP focus queries, so it stays fast and read-only. Pass `--mcp` alongside `--json` if you want connected-tool priorities included.
 
 ### Shell completions
 
