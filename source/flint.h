@@ -12,7 +12,7 @@
   #define strncasecmp _strnicmp
 #endif
 
-#define FLINT_VERSION "0.7.4"
+#define FLINT_VERSION "0.7.5"
 #define MAX_PATH_LEN 1024
 #define MAX_CMD_LEN 1024
 #define MAX_NAME_LEN 64
