@@ -364,6 +364,7 @@ static void test_config_and_wrappers(void) {
     config_init_defaults(&cfg);
     assert(cfg.tool_config_count == 6);
     assert(cfg.mcp_focus == true);
+    assert(cfg.auto_journal == true);
     const tool_config_t *agy = config_find_tool(&cfg, "agy");
     assert(agy != NULL);
     assert(agy->wrapper[0] == '\0');

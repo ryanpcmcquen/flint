@@ -52,7 +52,12 @@ Look back H hours.
 Only include sessions whose workspace contains PATH.
 .TP
 .BR \-j ", " \-\-journal
-Record the daily standup log in the journal repository.
+Record the daily standup log in the journal repository. This happens
+automatically when sessions were active; use this flag to force a write on a
+dry run or an empty day.
+.TP
+.B \-\-no\-journal
+Skip the daily journal for this run.
 .TP
 .B \-\-weekly
 Generate and display the weekly summary.

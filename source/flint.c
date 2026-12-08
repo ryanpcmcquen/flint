@@ -220,6 +220,7 @@ static void print_usage(const char *prog_name) {
     printf("      --hours <H>         Look back H hours\n");
     printf("  -w, --workspace <path>  Filter sessions to specific workspace directory\n");
     printf("  -j, --journal           Record daily standup log to markdown Git repository\n");
+    printf("      --no-journal        Skip the daily journal for this run\n");
     printf("      --weekly            Generate and display weekly standup summary\n");
     printf("      --monthly           Generate and display monthly standup summary\n");
     printf("      --mcp               Query connected MCP tools (e.g. Slack) for today's focus\n");
@@ -256,6 +257,8 @@ static int parse_args(int argc, char **argv, flint_options_t *opts) {
             opts->dry_run = true;
         } else if (strcmp(arg, "-j") == 0 || strcmp(arg, "--journal") == 0) {
             opts->write_journal = true;
+        } else if (strcmp(arg, "--no-journal") == 0) {
+            opts->no_journal = true;
         } else if (strcmp(arg, "--weekly") == 0) {
             opts->weekly_summary = true;
         } else if (strcmp(arg, "--monthly") == 0) {
@@ -778,8 +781,11 @@ int main(int argc, char **argv) {
     /* Per-session details */
     print_summary(&all_sessions);
 
-    /* Optionally record to markdown Git journal */
-    if (opts.write_journal || cfg.auto_journal) {
+    /* Record the daily log by default. Dry runs and empty days are skipped
+     * unless --journal was passed explicitly. */
+    if (!opts.no_journal &&
+        (opts.write_journal ||
+         (cfg.auto_journal && !opts.dry_run && all_sessions.count > 0))) {
         journal_record_daily(&cfg, &all_sessions);
     }
 

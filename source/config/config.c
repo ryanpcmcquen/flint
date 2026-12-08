@@ -15,7 +15,7 @@ void config_init_defaults(flint_config_t *cfg) {
     fs_expand_path("~/notes/flint-journal", cfg->journal_repo, sizeof(cfg->journal_repo));
     cfg->lookback_hours = 24;
     cfg->open_in_tabs = true;
-    cfg->auto_journal = false;
+    cfg->auto_journal = true;
     cfg->mcp_focus = true;
 
     /* Tool defaults.
@@ -329,7 +329,7 @@ bool config_create_default_file(const char *path) {
     fprintf(f, "# Markdown work-log / journal repository path\n");
     fprintf(f, "journal_repo = ~/notes/flint-journal\n\n");
     fprintf(f, "# Automatically record morning session log to journal\n");
-    fprintf(f, "auto_journal = false\n\n");
+    fprintf(f, "auto_journal = true\n\n");
     fprintf(f, "# Open sessions in terminal tabs instead of new windows\n");
     fprintf(f, "open_in_tabs = true\n\n");
     fprintf(f, "# Lookback window in hours (default 24)\n");

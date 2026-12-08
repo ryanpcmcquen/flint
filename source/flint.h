@@ -140,6 +140,7 @@ typedef struct {
     char config_path[MAX_PATH_LEN];
     bool list_terminals;
     bool write_journal;
+    bool no_journal;
     bool weekly_summary;
     bool monthly_summary;
     /* -1 = unset, 0 = off, 1 = on */

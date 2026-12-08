@@ -147,6 +147,7 @@ Options:
       --hours <H>         Look back H hours
   -w, --workspace <path>  Filter sessions to specific workspace directory
   -j, --journal           Record daily standup log to markdown Git repository
+      --no-journal        Skip the daily journal for this run
       --weekly            Generate and display weekly standup summary
       --monthly           Generate and display monthly standup summary
       --mcp               Query connected MCP tools for today's focus
@@ -265,16 +266,18 @@ The Homebrew formula installs it as `flint(1)` automatically.
 
 ### Daily Standup Log & Journal
 
-Pass `-j` / `--journal` to record the daily standup summary into a markdown Git repository:
+Flint records the daily standup summary automatically whenever sessions were active:
 
 ```text
-$ flint --journal
+$ flint
   ✓ Daily standup logged to ~/notes/flint-journal/daily/2026-11-02.md
 ```
 
+Pass `--no-journal` to skip it for one run, or set `auto_journal = false` in the config file to turn it off globally. Dry runs (`-n`) and days with no sessions are skipped automatically; `-j` / `--journal` forces a write even then.
+
 Use `--weekly` to compile the last 7 daily logs into a weekly summary, or `--monthly` for the last 30.
 
-The journal repository is configured with `journal_repo` in the config file (default: `~/notes/flint-journal`). Flint also writes and updates a `README.md` index linking the daily, weekly, and monthly logs.
+The journal repository is configured with `journal_repo` in the config file (default: `~/notes/flint-journal`). Flint also writes and updates a `README.md` index linking the daily, weekly, and monthly logs. If the journal directory is a Git repository, each run commits the updated log and pushes when a remote is configured.
 
 ### Configuration
 
@@ -289,7 +292,7 @@ Global configuration keys:
 | `journal_repo` | `~/notes/flint-journal` | Markdown journal / work-log repository |
 | `lookback_hours` | `24` | Hours to look back for sessions |
 | `open_in_tabs` | `true` | Open resumes in tabs; `false` opens new windows |
-| `auto_journal` | `false` | Auto-record daily log |
+| `auto_journal` | `true` | Auto-record daily log |
 | `mcp_focus` | `true` | Query connected MCP tools for focus |
 | `mcp_host` | `auto` | MCP host: `auto`, `agy`, `claude`, `cline`, `codex`, `opencode`, or `openclaw` |
 

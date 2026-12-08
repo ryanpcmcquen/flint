@@ -13,6 +13,7 @@ Status reviewed against the code on 2026-12-08. `make` builds cleanly and `make 
 - [x] **Shell completions (2026-11-24).** Added `flint completion bash|zsh|fish|powershell`, covering options, terminal names, workspace paths, and the completion subcommand.
 - [x] **Claude session titles (2026-12-04).** Claude discovery now scans the transcript tail for `custom-title` / `ai-title` / `agent-name` records and displays the saved title ahead of the prompt preview as `Title — preview`.
 - [x] **MCP query timeouts (2026-12-08).** MCP server discovery and focus prompts now run under deadlines (5s and 15s), so a stalled host can no longer delay the resume list indefinitely. `--json` skips MCP queries unless `--mcp` is also passed.
+- [x] **Automatic journal by default (2026-12-08).** `auto_journal` now defaults to `true`; Flint writes the daily log when sessions were active. Added `--no-journal` for one-off opt-out, and automatic runs skip dry runs and empty days.
 - [x] **Man page (2026-11-24).** Added `man/flint.1` covering options, commands, configuration, files, and examples; Homebrew installs it as `flint(1)`.
 - [x] **Automated Homebrew tap updates (2026-11-24).** The tap repo now has a scheduled/manual workflow that reads the latest Flint release, updates the formula URL/SHA-256, and commits the change.
 - [x] **Auth preflight warnings (2026-11-17).** Before launching Claude or Codex sessions, Flint checks login state and warns once per tool with the appropriate login command. API-key environment variables suppress the warning.
