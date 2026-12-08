@@ -787,7 +787,7 @@ static bool mcp_build_prompt_command(const char *host_id, const char *workspace,
     } else if (mcp_id_equals(host_id, "opencode")) {
         snprintf(out, out_size,
                  "cd %s && opencode run --agent plan --auto --format json "
-                 "--title '" FLINT_INTERNAL_SESSION_TITLE "' %s",
+                 "--archived --title '" FLINT_INTERNAL_SESSION_TITLE "' %s",
                  quoted_workspace, quoted_prompt);
     } else if (mcp_id_equals(host_id, "openclaw")) {
         snprintf(out, out_size,

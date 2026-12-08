@@ -1212,10 +1212,13 @@ static void test_opencode_discovery_parsing(void) {
              "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/scribe-ws\"}},"
              "{\"id\":\"ses_focus\",\"title\":\"Flint focus query\","
              "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/flint-ws\"}},"
+             "{\"id\":\"ses_archived\",\"title\":\"Scripted run\","
+             "\"time\":{\"updated\":%lld,\"archived\":%lld},"
+             "\"location\":{\"directory\":\"/tmp/flint-ws\"}},"
              "{\"id\":\"ses_old\",\"title\":\"Old session\","
              "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/old-ws\"}}"
              "]}",
-             now_ms, now_ms, now_ms, old_ms);
+             now_ms, now_ms, now_ms, now_ms, old_ms);
 
     flint_config_t cfg;
     config_init_defaults(&cfg);
@@ -1242,6 +1245,7 @@ static void test_opencode_discovery_parsing(void) {
         }
         assert(strcmp(list.items[i].id, "ses_old") != 0);
         assert(strcmp(list.items[i].id, "ses_focus") != 0);
+        assert(strcmp(list.items[i].id, "ses_archived") != 0);
     }
     assert(found_flint);
     assert(found_scribe);

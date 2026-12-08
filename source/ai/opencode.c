@@ -55,6 +55,15 @@ static void opencode_parse_sessions(const char *json, const flint_config_t *cfg,
                 continue;
             }
 
+            /* OpenCode also marks scripted/CI sessions as archived. Honour
+             * that flag so they stay out of the resume list too. */
+            long long archived_ms = 0;
+            if (json_get_long_long(session_json, "archived", &archived_ms) &&
+                archived_ms > 0) {
+                free(session_json);
+                continue;
+            }
+
             if (json_get_long_long(session_json, "updated", &updated_ms)) {
                 time_t updated = (time_t)(updated_ms / 1000);
                 if (updated >= cutoff) {

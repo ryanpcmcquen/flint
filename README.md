@@ -41,12 +41,14 @@ AI chat inside messaging clients (Slack, Microsoft Teams, Discord, WhatsApp, and
 | `claude` | `claude mcp list` | `claude -p --output-format json --permission-mode plan` |
 | `cline` | `cline config mcp --json` | `cline -p --json` |
 | `codex` | `codex mcp list --json` | `codex exec --json --sandbox read-only` |
-| `opencode` | `opencode api mcp.list` | `opencode run --agent plan --format json` |
+| `opencode` | `opencode api mcp.list` | `opencode run --agent plan --format json --archived` |
 | `openclaw` | `openclaw mcp status --json` | `openclaw agent exec --json` |
 
 By default, Flint uses the host from your most recent session. If that host has no configured MCP servers, it falls back through the other installed adapters. Pin one explicitly with `mcp_host = <name>`; if no host has a connected server, MCP focus is skipped cleanly. Flint checks local MCP configuration first, so unconfigured hosts are skipped without launching their CLIs, and global server lists are queried at most once per run. The core brief, focus ranking, session discovery, and resume features work without any MCP host installed.
 
 On macOS and Linux, MCP host commands are time-limited: server discovery gets 5 seconds per call and the focus prompt gets 15 seconds. If a host stalls, Flint drops the MCP focus and continues with the local brief and resume list instead of waiting indefinitely. Windows runs MCP host commands without a timeout.
+
+OpenCode focus prompts run with `--archived`, so the throwaway session stays out of OpenCode's session lists even if cleanup is interrupted. Flint also skips archived OpenCode sessions during discovery.
 
 Set `mcp_focus = false` in `~/.config/flint/config` to disable this feature.
 
