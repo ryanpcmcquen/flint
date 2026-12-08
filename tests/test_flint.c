@@ -368,8 +368,8 @@ static void test_config_and_wrappers(void) {
     const tool_config_t *agy = config_find_tool(&cfg, "agy");
     assert(agy != NULL);
     assert(agy->wrapper[0] == '\0');
-    assert(strcmp(agy->model, "gemini-3.8-flash") == 0);
-    assert(strcmp(agy->effort, "high") == 0);
+    assert(agy->model[0] == '\0');
+    assert(agy->effort[0] == '\0');
     config_destroy(&cfg);
     PASS();
 
@@ -390,9 +390,9 @@ static void test_config_and_wrappers(void) {
     config_init_defaults(&cfg3);
     char cmd[512] = {0};
     config_format_tool_cmd(&cfg3, "agy", "session-123", cmd, sizeof(cmd));
-    assert(strstr(cmd, "agy") != NULL);
-    assert(strstr(cmd, "--model gemini-3.8-flash") != NULL);
-    assert(strstr(cmd, "--effort high") != NULL);
+    assert(strstr(cmd, "agy --conversation session-123") != NULL);
+    assert(strstr(cmd, "--model") == NULL);
+    assert(strstr(cmd, "--effort") == NULL);
     config_destroy(&cfg3);
     PASS();
 
@@ -427,6 +427,14 @@ static void test_config_and_wrappers(void) {
     TEST("config_format_tool_cmd resumes Antigravity sessions via --conversation");
     flint_config_t cfg7;
     config_init_defaults(&cfg7);
+    for (size_t i = 0; i < cfg7.tool_config_count; i++) {
+        if (strcmp(cfg7.tool_configs[i].name, "agy") == 0) {
+            strncpy(cfg7.tool_configs[i].model, "gemini-3.8-flash",
+                    sizeof(cfg7.tool_configs[i].model) - 1);
+            strncpy(cfg7.tool_configs[i].effort, "high",
+                    sizeof(cfg7.tool_configs[i].effort) - 1);
+        }
+    }
     char cmd5[512] = {0};
     config_format_tool_cmd(&cfg7, "agy", "conv-abc123", cmd5, sizeof(cmd5));
     assert(strstr(cmd5, "agy --conversation conv-abc123") != NULL);
@@ -445,7 +453,7 @@ static void test_config_and_wrappers(void) {
     config_format_tool_cmd(&cfg8, "claude", "claude-session-123", cmd7, sizeof(cmd7));
     assert(strstr(cmd7, "claude --resume claude-session-123") != NULL);
     assert(strstr(cmd7, "--model") == NULL);
-    assert(strstr(cmd7, "--effort high") != NULL);
+    assert(strstr(cmd7, "--effort") == NULL);
 
     for (size_t i = 0; i < cfg8.tool_config_count; i++) {
         if (strcmp(cfg8.tool_configs[i].name, "claude") == 0) {
@@ -466,7 +474,7 @@ static void test_config_and_wrappers(void) {
     config_format_tool_cmd(&cfg9, "codex", "codex-session-456", cmd8, sizeof(cmd8));
     assert(strstr(cmd8, "codex resume codex-session-456") != NULL);
     assert(strstr(cmd8, "--model") == NULL);
-    assert(strstr(cmd8, "-c model_reasoning_effort=high") != NULL);
+    assert(strstr(cmd8, "model_reasoning_effort") == NULL);
 
     for (size_t i = 0; i < cfg9.tool_config_count; i++) {
         if (strcmp(cfg9.tool_configs[i].name, "codex") == 0) {
@@ -1530,7 +1538,7 @@ static void test_proc_running(void) {
     TEST("proc_is_session_running exact tool matching");
     /* The test binary itself runs as "test_flint"; an exact (non-substring) match
        on the shorter name "flint" must NOT hit. Regression test for the substring bug. */
-    assert(proc_is_session_running("flint", NULL) == false);
+    assert(proc_is_session_running("flint", NULL, NULL) == false);
     PASS();
 }
 

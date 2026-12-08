@@ -79,7 +79,7 @@ static void opencode_parse_sessions(const char *json, const flint_config_t *cfg,
                                            session.resume_cmd, sizeof(session.resume_cmd));
 
                     git_inspect_workspace(session.workspace, lookback_hours, &session.git);
-                    session.is_already_running = proc_is_session_running("opencode", session.workspace);
+                    session.is_already_running = proc_is_session_running("opencode", session.workspace, session.id);
 
                     session_list_add(list, &session);
                 }

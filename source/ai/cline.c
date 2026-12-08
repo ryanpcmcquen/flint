@@ -113,7 +113,7 @@ static int cline_session_dir_cb(const char *parent, const char *entry_name, bool
     config_format_tool_cmd(scan->cfg, "cline", session.id, session.resume_cmd, sizeof(session.resume_cmd));
 
     git_inspect_workspace(session.workspace, scan->lookback_hours, &session.git);
-    session.is_already_running = proc_is_session_running("cline", session.workspace);
+    session.is_already_running = proc_is_session_running("cline", session.workspace, session.id);
 
     session_list_add(scan->list, &session);
 

@@ -129,8 +129,10 @@ static const char *proc_lsof_cwd(int pid) {
 }
 
 /* Check a single cached ps line for a running process with the given
-   executable basename (exact, case-insensitive) in the given workspace. */
-static bool proc_line_matches(const char *line, const char *tool_cmd, const char *workspace_path) {
+   executable basename (exact, case-insensitive). A session id, when present,
+   must appear in the command line; otherwise the workspace is used. */
+static bool proc_line_matches(const char *line, const char *tool_cmd,
+                              const char *workspace_path, const char *session_id) {
     int pid = 0;
     char prog[512] = {0};
     if (sscanf(line, "%d %511[^\n]", &pid, prog) < 1) return false;
@@ -139,6 +141,10 @@ static bool proc_line_matches(const char *line, const char *tool_cmd, const char
     char exe[512];
     proc_exe_basename(prog, exe, sizeof(exe));
     if (!proc_case_eq(exe, tool_cmd)) return false;
+
+    if (session_id && session_id[0] != '\0') {
+        return strstr(prog, session_id) != NULL;
+    }
 
     if (workspace_path && workspace_path[0] != '\0') {
         if (strstr(prog, workspace_path) != NULL) return true;
@@ -152,11 +158,14 @@ static bool proc_line_matches(const char *line, const char *tool_cmd, const char
     return false;
 }
 
-bool proc_is_session_running(const char *tool_cmd, const char *workspace_path) {
+bool proc_is_session_running(const char *tool_cmd, const char *workspace_path,
+                             const char *session_id) {
     if (!tool_cmd || !*tool_cmd) return false;
 
 #if defined(_WIN32)
     /* Windows check using toolhelp snapshot */
+    (void)session_id;
+    (void)workspace_path;
     HANDLE hSnapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     if (hSnapshot == INVALID_HANDLE_VALUE) return false;
 
@@ -185,7 +194,7 @@ bool proc_is_session_running(const char *tool_cmd, const char *workspace_path) {
 
     bool is_running = false;
     for (int i = 0; i < proc_ps_cache_count; i++) {
-        if (proc_line_matches(proc_ps_cache[i], tool_cmd, workspace_path)) {
+        if (proc_line_matches(proc_ps_cache[i], tool_cmd, workspace_path, session_id)) {
             is_running = true;
             break;
         }

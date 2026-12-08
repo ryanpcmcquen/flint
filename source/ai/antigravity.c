@@ -225,7 +225,7 @@ static int agy_dir_callback(const char *parent, const char *entry_name, bool is_
     git_inspect_workspace(session.workspace, walker->lookback_hours, &session.git);
 
     /* Check if already running */
-    session.is_already_running = proc_is_session_running("agy", session.workspace);
+    session.is_already_running = proc_is_session_running("agy", session.workspace, session.id);
 
     session_list_add(walker->list, &session);
     return 0;

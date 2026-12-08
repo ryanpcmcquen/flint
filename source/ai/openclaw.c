@@ -93,7 +93,7 @@ static int openclaw_discover(const flint_config_t *cfg, int lookback_hours, sess
 
             config_format_tool_cmd(cfg, "openclaw", key, session.resume_cmd, sizeof(session.resume_cmd));
             git_inspect_workspace(session.workspace, scan.lookback_hours, &session.git);
-            session.is_already_running = proc_is_session_running("openclaw", session.workspace);
+            session.is_already_running = proc_is_session_running("openclaw", session.workspace, session.id);
 
             session_list_add(list, &session);
 

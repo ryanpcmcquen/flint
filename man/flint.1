@@ -30,7 +30,9 @@ journal writing, session launching, and MCP focus queries. Use
 with it to include connected-tool priorities.
 .TP
 .BR \-r ", " \-\-resume
-Resume all matching sessions without prompting.
+Resume all matching sessions without prompting. Already-open sessions are
+skipped. The interactive picker still lists them, marked as running, so they
+can be reopened on purpose.
 .TP
 .BI \-\-limit " N"
 Resume at most the N most recent non-running sessions.

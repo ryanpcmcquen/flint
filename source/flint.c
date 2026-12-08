@@ -557,8 +557,9 @@ static bool prompt_resume_selection(const session_list_t *list, session_list_t *
         if (summary[0] == '\0') {
             snprintf(summary, sizeof(summary), "Recent session");
         }
-        printf("   %2zu. " ANSI_CYAN "[%s]" ANSI_RESET " %s — %s\n",
-               i + 1, s->tool_cmd, workspace, summary);
+        printf("   %2zu. " ANSI_CYAN "[%s]" ANSI_RESET " %s — %s%s\n",
+               i + 1, s->tool_cmd, workspace, summary,
+               s->is_already_running ? "  " ANSI_YELLOW "(running)" ANSI_RESET : "");
     }
     printf("\n  Enter numbers/ranges (e.g. 1,3-4), 'a' for all, 'n' for none [a]: ");
     fflush(stdout);
@@ -579,7 +580,10 @@ static bool prompt_resume_selection(const session_list_t *list, session_list_t *
     size_t count = 0;
     for (size_t i = 0; i < list->count; i++) {
         if (selected[i]) {
-            session_list_add(chosen, &list->items[i]);
+            /* An explicit pick overrides the running-process skip. */
+            session_t picked_session = list->items[i];
+            picked_session.is_already_running = false;
+            session_list_add(chosen, &picked_session);
             count++;
         }
     }
@@ -837,7 +841,15 @@ int main(int argc, char **argv) {
         }
     }
 
-    if (resumable_count == 0) {
+    bool interactive = !opts.resume_now && !opts.dry_run && isatty(fileno(stdin));
+    if (resume_candidates.count == 0) {
+        printf("  " ANSI_CYAN "No sessions match the current resume mode." ANSI_RESET "\n\n");
+        session_list_free(&resume_candidates);
+        session_list_free(&all_sessions);
+        return 0;
+    }
+
+    if (resumable_count == 0 && !interactive) {
         printf("  " ANSI_CYAN "All sessions matching resume_mode are already running." ANSI_RESET "\n\n");
         session_list_free(&resume_candidates);
         session_list_free(&all_sessions);
@@ -848,13 +860,13 @@ int main(int argc, char **argv) {
     session_list_t picked;
     session_list_init(&picked);
 
-    if (!should_resume && isatty(fileno(stdin))) {
+    if (interactive) {
         session_list_t pick_list;
         session_list_init(&pick_list);
+        /* Running sessions are listed too, so one open session never hides
+         * the rest; picking one explicitly will reopen it. */
         for (size_t i = 0; i < resume_candidates.count; i++) {
-            if (!resume_candidates.items[i].is_already_running) {
-                session_list_add(&pick_list, &resume_candidates.items[i]);
-            }
+            session_list_add(&pick_list, &resume_candidates.items[i]);
         }
 
         if (prompt_resume_selection(&pick_list, &picked)) {

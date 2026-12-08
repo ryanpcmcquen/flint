@@ -24,9 +24,9 @@ void config_init_defaults(flint_config_t *cfg) {
      * and Flint just runs the raw CLI. Use a `wrapper = <name>` entry under
      * the tool's section in the config file to prepend a launcher like
      * GrapeRoot (which normally wraps `agy`) around the command. */
-    config_add_tool(cfg, "agy", "", "gemini-3.8-flash", "high");
-    config_add_tool(cfg, "claude", "", "", "high");
-    config_add_tool(cfg, "codex", "", "", "high");
+    config_add_tool(cfg, "agy", "", "", "");
+    config_add_tool(cfg, "claude", "", "", "");
+    config_add_tool(cfg, "codex", "", "", "");
     config_add_tool(cfg, "cline", "", "", "");
     config_add_tool(cfg, "opencode", "", "", "");
     config_add_tool(cfg, "openclaw", "", "", "");
@@ -352,20 +352,20 @@ bool config_create_default_file(const char *path) {
     fprintf(f, "#   effort = high\n");
     fprintf(f, "#\n");
     fprintf(f, "# Leave wrapper blank to run the CLI without a launcher.\n");
-    fprintf(f, "# Leave model blank to use the CLI/session default; this is recommended\n");
-    fprintf(f, "# for Claude and Codex so resume keeps the model saved in the session.\n\n");
+    fprintf(f, "# Model and effort are optional. Leave them blank to use the\n");
+    fprintf(f, "# CLI/session default so resume keeps the model saved in the session.\n\n");
     fprintf(f, "[agy]\n");
     fprintf(f, "wrapper = \n");
-    fprintf(f, "model = gemini-3.8-flash\n");
-    fprintf(f, "effort = high\n\n");
+    fprintf(f, "model = \n");
+    fprintf(f, "effort = \n\n");
     fprintf(f, "[claude]\n");
     fprintf(f, "wrapper = \n");
     fprintf(f, "model = \n");
-    fprintf(f, "effort = high\n\n");
+    fprintf(f, "effort = \n\n");
     fprintf(f, "[codex]\n");
     fprintf(f, "wrapper = \n");
     fprintf(f, "model = \n");
-    fprintf(f, "effort = high\n\n");
+    fprintf(f, "effort = \n\n");
     fprintf(f, "[cline]\n");
     fprintf(f, "wrapper = \n");
     fprintf(f, "model = \n");

@@ -216,6 +216,8 @@ $ flint
 
 Type numbers or ranges to choose exactly which sessions to resume, `a` for all, or `n` to skip. Pressing **Enter** selects all. Use `-r` to resume all without prompting, or `--limit N` to cap the list to the N most recent sessions.
 
+Sessions that are already open are still listed and marked `(running)`; selecting one explicitly reopens it. On macOS and Linux, a running session only counts as open when its own session id appears in the tool's process, so one open session no longer hides every other session in the same workspace.
+
 ### JSON output
 
 Use `--json` for scripting and integrations:
@@ -309,18 +311,18 @@ mcp_host = auto
 
 [agy]
 wrapper =
-model = gemini-3.8-flash
-effort = high
+model =
+effort =
 
 [claude]
 wrapper =
 model =
-effort = high
+effort =
 
 [codex]
 wrapper =
 model =
-effort = high
+effort =
 
 [cline]
 wrapper =
@@ -339,7 +341,7 @@ effort =
 ```
 
 - `wrapper` — launcher binary prepended to the resume command (e.g. `graperoot`); blank means run the raw CLI. The CLI flag `--wrapper <name>` overrides this for every tool at runtime.
-- `model` / `effort` — model and effort passed to the AI CLI. Leave `model` blank to use the CLI/session default; this is recommended for Claude and Codex so resume keeps the model saved in the session.
+- `model` / `effort` — optional model and effort flags passed to the AI CLI. Both are blank by default so resume keeps the model and effort saved in the session.
 
 ---
 

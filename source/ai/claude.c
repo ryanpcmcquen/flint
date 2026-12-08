@@ -246,7 +246,7 @@ static bool claude_add_transcript(const char *path, const char *name, claude_sca
                            session.resume_cmd, sizeof(session.resume_cmd));
 
     git_inspect_workspace(session.workspace, scan->lookback_hours, &session.git);
-    session.is_already_running = proc_is_session_running("claude", session.workspace);
+    session.is_already_running = proc_is_session_running("claude", session.workspace, session.id);
 
     session_list_add(scan->list, &session);
     return true;
