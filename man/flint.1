@@ -18,6 +18,8 @@ OpenCode, and OpenClaw. MCP focus is optional and uses the most recent session's
 host unless configured otherwise. On macOS and Linux, MCP calls are
 time-limited, so a stalled host is skipped instead of delaying the brief and
 resume list indefinitely. Windows runs MCP host commands without a timeout.
+Interactive runs defer the MCP check until after the resume picker, so the
+session list appears immediately.
 .SH OPTIONS
 .TP
 .BR \-s ", " \-\-summary

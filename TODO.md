@@ -1,6 +1,6 @@
 # Flint TODO
 
-Status reviewed against the code on 2026-12-08. `make` builds cleanly and `make test` passes (78/78).
+Status reviewed against the code on 2026-12-11. `make` builds cleanly and `make test` passes (78/78).
 
 ## Original items
 
@@ -17,6 +17,7 @@ Status reviewed against the code on 2026-12-08. `make` builds cleanly and `make 
 - [x] **Session-scoped running detection (2026-12-08).** A running session is now matched by its session id in the tool's command line instead of any process in the workspace. One open Claude session no longer hides every other session in the same workspace, and the interactive picker lists running sessions (marked) so they can be reopened intentionally.
 - [x] **No default model or effort (2026-12-08).** Removed `gemini-3.8-flash` and `high` from the built-in tool defaults and the generated config template. Model and effort now stay blank unless configured, so resume inherits the CLI/session settings.
 - [x] **Hidden MCP focus sessions (2026-12-08).** OpenCode focus queries can leave a throwaway "Flint focus query" session when the prompt times out. Those sessions are now removed on timeout and filtered out of discovery. Focus prompts also run with `--archived`, and archived OpenCode sessions are skipped during discovery, so scripted sessions stay out of the resume list even if cleanup is interrupted.
+- [x] **Fast interactive picker (2026-12-11).** Interactive runs now show the resume picker and launch selected sessions before running the MCP focus query. A slow MCP host no longer delays the session list; the extra focus items print when the query finishes.
 - [x] **Man page (2026-11-24).** Added `man/flint.1` covering options, commands, configuration, files, and examples; Homebrew installs it as `flint(1)`.
 - [x] **Automated Homebrew tap updates (2026-11-24).** The tap repo now has a scheduled/manual workflow that reads the latest Flint release, updates the formula URL/SHA-256, and commits the change.
 - [x] **Auth preflight warnings (2026-11-17).** Before launching Claude or Codex sessions, Flint checks login state and warns once per tool with the appropriate login command. API-key environment variables suppress the warning.

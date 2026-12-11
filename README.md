@@ -9,7 +9,7 @@
 When invoked in the morning, Flint:
 1. **Presents a morning brief**: Groups recent work by workspace and summarizes what was accomplished across your AI tools.
 2. **Suggests a focus for today**: Ranks where work was left unfinished, starting with uncommitted changes and recent commits.
-3. **Checks connected tools**: When an MCP-capable host is available, Flint runs a read-only query across connected MCP servers such as Slack to help prioritize the day.
+3. **Checks connected tools**: When an MCP-capable host is available, Flint runs a read-only query across connected MCP servers such as Slack to help prioritize the day. Interactive runs defer this check until after the resume picker, so the session list appears immediately.
 4. **Resumes active sessions**: Automatically re-opens each workspace in your preferred terminal client, spinning up tabs or windows with your active AI sessions right where you left off.
 
 ---
@@ -49,6 +49,8 @@ By default, Flint uses the host from your most recent session. If that host has 
 On macOS and Linux, MCP host commands are time-limited: server discovery gets 5 seconds per call and the focus prompt gets 15 seconds. If a host stalls, Flint drops the MCP focus and continues with the local brief and resume list instead of waiting indefinitely. Windows runs MCP host commands without a timeout.
 
 OpenCode focus prompts run with `--archived`, so the throwaway session stays out of OpenCode's session lists even if cleanup is interrupted. Flint also skips archived OpenCode sessions during discovery.
+
+In interactive runs, the MCP check starts only after you make a resume selection. The sessions open first and the extra focus items print when the query finishes, so a slow host never delays the picker.
 
 Set `mcp_focus = false` in `~/.config/flint/config` to disable this feature.
 

@@ -1218,7 +1218,7 @@ static void test_opencode_discovery_parsing(void) {
              "{\"id\":\"ses_old\",\"title\":\"Old session\","
              "\"time\":{\"updated\":%lld},\"location\":{\"directory\":\"/tmp/old-ws\"}}"
              "]}",
-             now_ms, now_ms, now_ms, now_ms, old_ms);
+             now_ms, now_ms, now_ms, now_ms, now_ms, old_ms);
 
     flint_config_t cfg;
     config_init_defaults(&cfg);

@@ -655,6 +655,32 @@ static int resume_sessions(const session_list_t *list, const terminal_adapter_t 
     return 0;
 }
 
+static void mcp_focus_into_brief(const flint_config_t *cfg,
+                                 const session_list_t *sessions,
+                                 brief_t *brief, bool announce) {
+    mcp_target_t target;
+    if (!mcp_detect_connected(cfg, sessions, &target)) return;
+
+    if (announce) {
+        printf(ANSI_DIM "  Consulting connected tools via %s (%s) for today's priorities...\n\n" ANSI_RESET,
+               target.host_name, target.servers);
+        fflush(stdout);
+    }
+
+    char context[16384];
+    char mcp_text[8192];
+    brief_focus_context(brief, context, sizeof(context));
+
+    if (mcp_query_focus(cfg, &target, context, mcp_text, sizeof(mcp_text))) {
+        bool added = brief_add_mcp_focus(brief, mcp_text,
+                                         sizeof(brief->focus) / sizeof(brief->focus[0]),
+                                         target.server_name);
+        if (added && announce) brief_print_focus(brief);
+    } else if (announce) {
+        printf(ANSI_DIM "  Connected tools did not return any priorities.\n\n" ANSI_RESET);
+    }
+}
+
 int main(int argc, char **argv) {
     if (argc >= 2 && strcmp(argv[1], "completion") == 0) {
         if (argc < 3) {
@@ -688,6 +714,13 @@ int main(int argc, char **argv) {
     if (opts.wrapper_override[0] != '\0') {
         config_set_wrapper_all(&cfg, opts.wrapper_override);
     }
+
+    /* Interactive runs show the resume picker before the model-backed MCP
+     * query, so a slow host cannot delay the session list. */
+    bool interactive_pick = !opts.json_output && !opts.summary_only &&
+                            !opts.resume_now && !opts.dry_run &&
+                            isatty(fileno(stdin));
+    bool defer_mcp = interactive_pick && cfg.mcp_focus;
 
     if (opts.list_terminals) {
         terminal_print_list();
@@ -745,32 +778,9 @@ int main(int argc, char **argv) {
 
         /* JSON output stays fast and side-effect free unless MCP was asked for
          * explicitly. The model-backed focus query can take many seconds. */
-        if (cfg.mcp_focus && (!opts.json_output || opts.mcp_focus_override > 0)) {
-            mcp_target_t target;
-            if (mcp_detect_connected(&cfg, &all_sessions, &target)) {
-                if (!opts.json_output) {
-                    printf(ANSI_DIM "  Consulting connected tools via %s (%s) for today's priorities...\n" ANSI_RESET,
-                           target.host_name, target.servers);
-                    fflush(stdout);
-                }
-
-                char context[16384];
-                char mcp_text[8192];
-                brief_focus_context(&brief, context, sizeof(context));
-
-                bool mcp_added = mcp_query_focus(&cfg, &target, context, mcp_text, sizeof(mcp_text));
-
-                if (mcp_added) {
-                    bool added_new = brief_add_mcp_focus(&brief, mcp_text,
-                                                        sizeof(brief.focus) / sizeof(brief.focus[0]),
-                                                        target.server_name);
-                    if (added_new && !opts.json_output) {
-                        brief_print_focus(&brief);
-                    }
-                } else if (!opts.json_output) {
-                    printf(ANSI_DIM "  Connected tools did not return any priorities.\n\n" ANSI_RESET);
-                }
-            }
+        if (cfg.mcp_focus && !defer_mcp &&
+            (!opts.json_output || opts.mcp_focus_override > 0)) {
+            mcp_focus_into_brief(&cfg, &all_sessions, &brief, !opts.json_output);
         }
     }
 
@@ -881,6 +891,12 @@ int main(int argc, char **argv) {
     if (should_resume) {
         const session_list_t *to_resume = picked.count > 0 ? &picked : &resume_candidates;
         resume_sessions(to_resume, target_term, opts.dry_run, cfg.open_in_tabs);
+    }
+
+    /* The picker and launch are already done, so the slow query no longer
+     * delays the resume list. */
+    if (defer_mcp) {
+        mcp_focus_into_brief(&cfg, &all_sessions, &brief, true);
     }
 
     session_list_free(&picked);
